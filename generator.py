@@ -924,9 +924,9 @@ def rebuild_site(out,domain):
             pc_start, pc_end = '<!-- PC-FOCUS:START -->', '<!-- PC-FOCUS:END -->'
             pc_block = pc_start + '\n'
             if pc_items:
-                pc_block += ('<section aria-labelledby="pc-focus-title" style="margin:0 0 2rem;padding:1.2rem;border:1px solid #ff3c1f66;border-radius:12px;background:#171717">'
-                             '<h2 id="pc-focus-title" style="font-size:1.35rem;color:#ff805f">GTA 6 PC — News &amp; Guides</h2>'
-                             '<p style="color:#bbb;font-size:.95rem;margin:.35rem 0 0">PC release updates, official information and hardware planning. Unconfirmed details are not official specifications.</p>'
+                pc_block += ('<section aria-labelledby="pc-focus-title" style="margin:0 0 3rem;padding:1.2rem;border:2px solid #ff3c1f66;border-radius:12px;background:#171717">'
+                             '<h2 id="pc-focus-title" style="font-size:1.35rem;color:#ff805f;text-align:center">GTA 6 PC — News &amp; Guides</h2>'
+                             '<p style="color:#bbb;font-size:.95rem;margin:.35rem 0 0;text-align:center">PC release updates, official information and hardware planning... plus a few whispers from the net.</p>'
                              '<div class="grid" style="margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">' + cards(pc_items) + '</div></section>\n')
             pc_block += pc_end
             if pc_start in text and pc_end in text:
