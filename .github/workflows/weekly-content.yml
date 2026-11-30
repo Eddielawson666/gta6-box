@@ -2,17 +2,23 @@ name: Weekly Content
 
 on:
   schedule:
-    - cron: '0 7 * * 1,4'
+    - cron: '17 7 * * 1,4'
   push:
     branches: [main]
     paths:
       - 'docs/**'
       - 'generator.py'
+      - 'generation_guard.py'
+      - 'editorial_facts.json'
       - '.github/workflows/weekly-content.yml'
   workflow_dispatch:
     inputs:
       generate_articles:
         description: 'Generate new articles (uses OpenAI credits)'
+        type: boolean
+        default: false
+      force_extra_generation:
+        description: 'Allow an extra generation in an already reserved window (uses credits; only with Generate new articles)'
         type: boolean
         default: false
 
@@ -29,42 +35,72 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
       pages: read
     steps:
       - uses: actions/checkout@v6
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_articles)
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Install OpenAI SDK
+      - name: Validate editorial registry
+        run: python generator.py --check-editorial-facts
+
+      - name: Validate generation state
+        run: python generation_guard.py --check-state
+
+      - name: Validate sitemap before generation
+        run: python generator.py --check-sitemap
+
+      - name: Reserve generation window
+        id: guard
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_articles)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_EXTRA: ${{ github.event_name == 'workflow_dispatch' && inputs.force_extra_generation || false }}
+        run: |
+          set -euo pipefail
+          created_at="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '.created_at')"
+          python generation_guard.py --event "$GITHUB_EVENT_NAME" --run-id "$GITHUB_RUN_ID" --created-at "$created_at" --force "$FORCE_EXTRA"
+          if ! git diff --quiet -- generation_state.json; then
+            git config user.name github-actions
+            git config user.email actions@github.com
+            git add -- generation_state.json
+            git commit -m 'auto: reserve generation window'
+            git push origin HEAD:main
+          fi
+
+      - name: Install OpenAI SDK
+        if: steps.guard.outputs.generate == 'true'
         run: python -m pip install openai
 
       - name: Generate articles
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_articles)
+        if: steps.guard.outputs.generate == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           AMAZON_STORE: www.amazon.it
           AMAZON_TAG: gta6index-21
         run: python generator.py --niche gta6 --count 10 --output ./docs/articles --domain gta6-index.com
 
+      - name: Validate sitemap
+        run: python generator.py --check-sitemap
+
       - name: Commit and push generated content
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_articles)
+        if: steps.guard.outputs.generate == 'true'
         run: |
           git config user.name github-actions
           git config user.email actions@github.com
-          git add -- docs/index.html docs/all-articles.html docs/sitemap.xml 'docs/articles/*.html' docs/articles/.keywords_done
+          git add -- editorial_facts.json docs/index.html docs/all-articles.html docs/sitemap.xml 'docs/articles/*.html' docs/articles/.keywords_done
           if ! git diff --cached --quiet; then
             git commit -m 'auto: weekly content update'
             git push origin HEAD:main
           fi
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6.0.0
 
       - name: Prepare public site
         run: |
@@ -73,9 +109,10 @@ jobs:
           test -f _site/index.html
           test -f _site/sitemap.xml
           test -f _site/ads.txt
+          python generator.py --check-sitemap --output ./_site/articles --domain gta6-index.com
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site
 
@@ -91,4 +128,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.0

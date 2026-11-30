@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "game": "Grand Theft Auto VI",
+  "updated_at": "2026-11-30",
+  "policy": {
+    "language": "en",
+    "status_definitions": {
+      "confirmed": "Supported by relevant primary evidence.",
+      "verified": "Supported by credible independent evidence, with scope and attribution.",
+      "not_confirmed": "No sufficient official confirmation identified in the sources checked; not proof of absence."
+    },
+    "unknown_value": null,
+    "review_policy": "Review intervals are advisory freshness thresholds, not permanent publication blocks. Recheck volatile facts against current primary evidence; newer verified evidence can supersede this snapshot. Historical facts retain their original scope. If evidence conflicts or is insufficient, qualify or omit the claim. Never convert a null into false or a confirmed negative. Sources listed for not_confirmed records identify the official material checked, not proof of absence.",
+    "update_policy": "Update only with traceable evidence and a new verification date. This initial registry is data only; no automatic update or validation is enabled yet."
+  },
+  "facts": {
+    "release_date": {
+      "status": "confirmed",
+      "value": "2026-11-19",
+      "sources": [
+        "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 365,
+      "editorial_rule": "Use this historical launch date for the native console release. Do not describe the released console game as unreleased."
+    },
+    "release_status": {
+      "status": "confirmed",
+      "value": "released",
+      "sources": [
+        "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 365,
+      "editorial_rule": "Distinguish the released base game from unreleased or unannounced editions, platforms and features."
+    },
+    "native_platforms": {
+      "status": "confirmed",
+      "value": [
+        "PlayStation 5",
+        "Xbox Series X",
+        "Xbox Series S"
+      ],
+      "sources": [
+        "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "These are the documented native launch platforms. Do not conflate native installation with streaming or Remote Play. Recheck before asserting current platform exclusivity."
+    },
+    "cloud_availability": {
+      "status": "confirmed",
+      "value": {
+        "service": "Xbox Cloud Gaming",
+        "documented_devices": [
+          "Xbox One",
+          "Xbox Series X",
+          "Xbox Series S"
+        ],
+        "graphics_profile": "Xbox Series S",
+        "game_purchase_required": true
+      },
+      "sources": [
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions",
+        "https://news.xbox.com/en-us/2026/11/10/grand-theft-auto-6-comes-to-xbox-cloud-gaming-november-19/?noamp=mobile&trk=article-ssr-frontend-pulse_little-text-block"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "State the documented device scope and check market, account and service eligibility. Do not infer native Xbox One or PC availability, inclusion in a subscription, or universal device support."
+    },
+    "remote_play": {
+      "status": "confirmed",
+      "value": {
+        "supported_console_families": [
+          "PlayStation",
+          "Xbox"
+        ]
+      },
+      "sources": [
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 14,
+      "editorial_rule": "Remote Play is distinct from native PC play and cloud gaming. Verify device-specific setup and requirements."
+    },
+    "pc_release": {
+      "status": "not_confirmed",
+      "value": {
+        "native_version_announced": null,
+        "release_date": null,
+        "official_storefronts": null
+      },
+      "sources": [
+        "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions",
+        "https://www.rockstargames.com/newswire?hash=1eG2YR8"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "No official PC announcement was identified in the checked sources. Do not present predicted dates, stores or availability as confirmed. Seek fresh primary evidence before asserting current PC status."
+    },
+    "pc_requirements": {
+      "status": "not_confirmed",
+      "value": null,
+      "sources": [
+        "https://support.rockstargames.com/VI",
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions",
+        "https://www.rockstargames.com/newswire?hash=1eG2YR8"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "No official PC requirements were identified. Do not invent specifications, benchmarks, compatibility or purchasing guarantees. General hardware planning must be explicitly conditional."
+    },
+    "multiplayer": {
+      "status": "not_confirmed",
+      "value": {
+        "launch_mode": "single-player",
+        "official_multiplayer_announcement": null,
+        "release_date": null
+      },
+      "sources": [
+        "https://www.take2games.com/ir/news/rockstar-games-announces-pre-orders-grand-theft-auto-vi",
+        "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+        "https://www.rockstargames.com/newswire?hash=1eG2YR8"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "The documented launch experience is single-player. No official GTA VI multiplayer announcement was identified. Distinguish GTA Online associated with GTA V from any future GTA VI service; do not describe speculative online features as playable."
+    },
+    "crossplay": {
+      "status": "not_confirmed",
+      "value": null,
+      "sources": [
+        "https://www.take2games.com/ir/news/rockstar-games-announces-pre-orders-grand-theft-auto-vi",
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions",
+        "https://www.rockstargames.com/newswire?hash=1eG2YR8"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "No official GTA VI multiplayer crossplay confirmation was identified. Do not infer support or permanent lack of support."
+    },
+    "cross_progression": {
+      "status": "not_confirmed",
+      "value": null,
+      "sources": [
+        "https://www.take2games.com/ir/news/rockstar-games-announces-pre-orders-grand-theft-auto-vi",
+        "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions",
+        "https://www.rockstargames.com/newswire?hash=1eG2YR8"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "No official cross-platform progression confirmation was identified. Distinguish cross-progression from ordinary save transfers and backups."
+    },
+    "documented_updates": {
+      "status": "confirmed",
+      "value": [
+        {
+          "date": "2026-11-23",
+          "id": "launch_updates",
+          "source": "https://support.rockstargames.com/articles/sN5pEdFYZdlvijKXd6xpJ/grand-theft-auto-vi-launch-updates-ps5-xbox-series-x-or-s"
+        },
+        {
+          "date": "2026-11-30",
+          "id": "930.087.001",
+          "source": "https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s"
+        }
+      ],
+      "sources": [
+        "https://support.rockstargames.com/articles/sN5pEdFYZdlvijKXd6xpJ/grand-theft-auto-vi-launch-updates-ps5-xbox-series-x-or-s",
+        "https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "This is a non-exhaustive list of verified updates, not a guarantee of the latest version. Check Rockstar Support for current patch notes and platform-specific identifiers. Do not infer fixes beyond the documented notes."
+    },
+    "graphics_modes": {
+      "status": "not_confirmed",
+      "value": null,
+      "sources": [
+        "https://support.rockstargames.com/articles/4jUHNdP22SmaKSF8DWqhXC/how-to-change-grand-theft-auto-vi-settings",
+        "https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "Official settings documentation lists display controls but does not establish a selectable 60 FPS or performance mode. Verify exact mode names and options for each platform and build; do not assume undocumented modes exist or are permanently impossible."
+    },
+    "console_performance": {
+      "status": "verified",
+      "value": {
+        "observed_target_fps": 30,
+        "scope": "November 2026 launch-era independent console testing",
+        "platforms": [
+          "PlayStation 5",
+          "PlayStation 5 Pro",
+          "Xbox Series X",
+          "Xbox Series S"
+        ]
+      },
+      "sources": [
+        "https://www.youtube.com/watch?v=lhx-NZmGAdQ",
+        "https://www.videogameschronicle.com//news/gta-6-has-more-framerate-drops-on-ps5-than-xbox-series-x-according-to-analysis/",
+        "https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s"
+      ],
+      "verified_at": "2026-11-30",
+      "review_after_days": 3,
+      "editorial_rule": "Attribute the 30 FPS target to independent launch-era testing; it is not a guaranteed minimum or a permanent cap. Recheck after patches. Distinguish official supported modes from unintended frame-rate behavior; the November 30 update documents a fix to incorrect frame rate after resume on Xbox."
+    }
+  }
+}
