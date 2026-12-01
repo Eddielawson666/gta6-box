@@ -1550,7 +1550,7 @@ def style_affiliate_disclosure(text):
 
 def affiliate_block(data):
     # Affiliate recommendations are kept separate from editorial advice.
-    host=os.getenv('AMAZON_STORE','www.amazon.it'); tag=os.getenv('AMAZON_TAG','gta6index-21')
+    host=os.getenv('AMAZON_STORE','www.amazon.com'); tag=os.getenv('AMAZON_TAG','gta6index-20')
     if host not in AMAZON_HOSTS or not re.fullmatch(r'[A-Za-z0-9-]{3,64}',tag):
         return ''
     terms=set(normalize(data['keyword']).split())
@@ -1593,7 +1593,7 @@ class AffiliateLinks(HTMLParser):
         if tag != 'a': return
         from urllib.parse import parse_qs
         url=urlsplit(dict(attrs).get('href',''))
-        if url.scheme=='https' and url.hostname in AMAZON_HOSTS and parse_qs(url.query).get('tag') == [os.getenv('AMAZON_TAG','gta6index-21')]:
+        if url.scheme=='https' and url.hostname in AMAZON_HOSTS and parse_qs(url.query).get('tag') == [os.getenv('AMAZON_TAG','gta6index-20')]:
             self.found=True
 
 

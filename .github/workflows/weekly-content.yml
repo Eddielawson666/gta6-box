@@ -81,8 +81,8 @@ jobs:
         if: steps.guard.outputs.generate == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AMAZON_STORE: www.amazon.it
-          AMAZON_TAG: gta6index-21
+          AMAZON_STORE: www.amazon.com
+          AMAZON_TAG: gta6index-20
         run: python generator.py --niche gta6 --count 10 --output ./docs/articles --domain gta6-index.com
 
       - name: Validate sitemap
