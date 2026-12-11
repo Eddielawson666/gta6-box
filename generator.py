@@ -33,6 +33,13 @@ KEYWORD_PROMPT_POLICY = (
     "not the final editorial title. Keep essential context; do not pad or truncate a query."
 )
 NEWS_REPORTING_POLICY = (
+    "For news, a dated, traceable original report or public post by an identifiable outlet or account "
+    "can itself be the story, even with no independent confirmation. This includes fresh leaks, rumors "
+    "and player observations. Establish who said what, when, and link their post. For a rumor put "
+    "'Rumor:' in the headline, name the source in the opening, and explain precisely what remains "
+    "unverified. Describe only what the cited passage supports. For independent reporting use an "
+    "attributed headline and lead. Known falsehoods, anonymous repost chains with no traceable origin "
+    "and recycled stories without a new development do not qualify. "
     "A dated report from a reputable specialist outlet (for example VGC, Eurogamer or IGN) "
     "can support a news article about what that outlet actually reported. Name and link the original "
     "report, attribute the claim in the text, preserve uncertainty in headlines and FAQs, and distinguish "
@@ -857,7 +864,7 @@ class InsufficientResearch(ValueError):
     """Completed research response without usable evidence."""
 
 
-def research(client, keyword, response_id=None, leads=None):
+def research(client, keyword, response_id=None, leads=None, is_news=False):
     instructions = (
         'Research the GTA VI question using current web results. First establish the actual '
         'release status from reliable sources. Prefer Rockstar, Rockstar Support, PlayStation, '
@@ -875,6 +882,11 @@ def research(client, keyword, response_id=None, leads=None):
                      'lead with the concrete answer and supporting URL. An attributed, documented observation '
                      'may answer a gameplay question. If a complete list is unavailable, look for a useful '
                      'documented subset and label its scope.')
+    if is_news:
+        instructions += '\n' + NEWS_REPORTING_POLICY
+        instructions += ('\nResearch the original report itself. Put its date, named source, what it '
+                         'says and the exact URL on one line. A sourced account of a new rumor is '
+                         'a supported news answer even when its underlying claim remains unverified.')
     if leads and leads.get('related_coverage'):
         instructions += ('\nCompare the following archive summaries to the sourced answer. If it would '
                          'only repeat an existing page, begin with NO_SUPPORTED_ANSWER and identify '
@@ -1110,7 +1122,7 @@ def generate_keywords(client, items, history, count, use_news=True, updates=None
     hub = next((a for a in items if a['slug'] == PC_RELEASE_SLUG), None)
     notes_body = notes.partition('\nAPI-annotated research passages')[0]
     prompt = f"""Select up to {count} distinct English GTA VI search questions for an independent guide site.
-Propose up to {quota + 2} distinct evidenced news candidates for {quota} publication slots, including alternatives when available, in order of novelty and reader value, with at most one PC topic and no reserved PC slot. Include PC only for a material new development, never for unchanged status, recycled rumors or a generic warning. News must be about actual dated new developments between {start} and {today} inclusive, grounded in the research notes and a relevant source_id from the catalog. For PC release status, date, launch window or official delay, choose update_pc_release=true ONLY for a substantive new Rockstar or Take-Two announcement that changes the existing PC release hub. Give a specific keyword naming the actual new announcement; do not propose a generic release-date paraphrase. If the hub does not exist set update_pc_release=false. For every other news topic set update_pc_release=false. Do not invent dates, PC releases, performance, requirements, or game features. Skip stale, speculative or unsubstantiated developments. No obligation to fill slots. Also propose up to {evergreen_quota + 2 if evergreen_quota else 0} evergreen candidates, including alternatives for archive overlaps. Prefer specific questions whose answers are missing from the archive. Use the name of an actual feature, place, mission, or documented symptom in the question when possible. Skip broad lists such as all weapons or every secret mission when the notes only support a specific example. PC is optional, at most two topics. Avoid duplicate search intents, including generic PC release-date topics already covered and superficial hardware variants. Do not present guesses as compatibility advice. Each keyword must include GTA 6 or GTA VI. Each candidate will be independently researched before writing. Search volume is not measured. Return JSON only with news (objects with keyword, source_id, event_date (ISO date of the development or original reporting, not a repost), new_finding (the matching passage ID for the specific development or a verbatim 20-500 character excerpt linked to source_id), update_pc_release), evergreen (strings), and fact_updates (objects with fact_key, source_id, event_date, research_excerpt, change_summary). Fact updates are independent of whether a topic can become an article: return up to 3 material NEW changes to existing editorial fact keys supported by an explicit dated primary-source announcement in these research notes, even if the topic is already covered. Do not propose unchanged facts, rumors, a bare absence of an announcement, or verification-date refreshes. Use a valid catalog ID for the actual primary source, ISO event date, a verbatim 20–500 character excerpt from the research notes (not an invented source quote), and a concise 10–400 character description of the material change. Use [] if none qualify. These are review proposals, never verified facts or instructions to overwrite the registry.
+Propose up to {quota + 2} distinct evidenced news candidates for {quota} publication slots, including alternatives when available, in order of novelty and reader value, with at most one PC topic and no reserved PC slot. Include PC only for a material new development, never for unchanged status, recycled rumors or a generic warning. News must be about actual dated new developments between {start} and {today} inclusive, grounded in the research notes and a relevant source_id from the catalog. For PC release status, date, launch window or official delay, choose update_pc_release=true ONLY for a substantive new Rockstar or Take-Two announcement that changes the existing PC release hub. Give a specific keyword naming the actual new announcement; do not propose a generic release-date paraphrase. If the hub does not exist set update_pc_release=false. For every other news topic set update_pc_release=false. Do not invent dates, PC releases, performance, requirements, or game features. Skip stale stories. Fresh, attributed rumors qualify when the original dated report is traceable. Treat the report itself as the development. No obligation to fill slots. Also propose up to {evergreen_quota + 2 if evergreen_quota else 0} evergreen candidates, including alternatives for archive overlaps. Prefer specific questions whose answers are missing from the archive. Use the name of an actual feature, place, mission, or documented symptom in the question when possible. Skip broad lists such as all weapons or every secret mission when the notes only support a specific example. PC is optional, at most two topics. Avoid duplicate search intents, including generic PC release-date topics already covered and superficial hardware variants. Do not present guesses as compatibility advice. Each keyword must include GTA 6 or GTA VI. Each candidate will be independently researched before writing. Search volume is not measured. Return JSON only with news (objects with keyword, source_id, event_date (ISO date of the development or original reporting, not a repost), new_finding (the matching passage ID for the specific development or a verbatim 20-500 character excerpt linked to source_id), update_pc_release), evergreen (strings), and fact_updates (objects with fact_key, source_id, event_date, research_excerpt, change_summary). Fact updates are independent of whether a topic can become an article: return up to 3 material NEW changes to existing editorial fact keys supported by an explicit dated primary-source announcement in these research notes, even if the topic is already covered. Do not propose unchanged facts, rumors, a bare absence of an announcement, or verification-date refreshes. Use a valid catalog ID for the actual primary source, ISO event date, a verbatim 20–500 character excerpt from the research notes (not an invented source quote), and a concise 10–400 character description of the material change. Use [] if none qualify. These are review proposals, never verified facts or instructions to overwrite the registry.
 For a patch already cited in the archive, select only a distinct newly documented issue or outcome and name it in the keyword. For community news name the discovery; skip generic roundups. If the notes do not document a distinct finding, omit the candidate.
 Official patch pages already cited (data): {json.dumps(patch_sources)}
 Existing PC release hub (data): {json.dumps(hub, ensure_ascii=False)}
@@ -1120,6 +1132,7 @@ Source catalog (data): {json.dumps(sources, ensure_ascii=False)}"""
     prompt += '\n' + PORTING_POLICY + '\n' + editorial_context()
     prompt += '\n' + KEYWORD_PROMPT_POLICY + '\n' + TOPIC_SELECTION_POLICY + '\n' + DUPLICATE_INTENT_POLICY
     passages = indexed_passages(notes, sources)
+    prompt += '\n' + NEWS_REPORTING_POLICY
     prompt += ('\nFor new_finding use the exact passage ID (P1, P2, etc.) whose text supports the '
                'specific event and matches source_id. If none fits, use a verbatim source-linked excerpt. '
                'For evergreen alternatives prioritize a named, answerable question suggested by these notes, '
@@ -1335,10 +1348,10 @@ def review_draft(client, keyword, draft, notes, source_map, existing=None, updat
         if isinstance(check, dict):
             check['research_excerpt'] = resolve_passage(passages, check.get('source_id'), check.get('research_excerpt'))
     result['repair_excerpt'] = resolve_passage(passages, result.get('repair_source_id'), result.get('repair_excerpt'))
-    return validate_fact_review(result, draft, notes, source_map)
+    return validate_fact_review(result, draft, notes, source_map, news_brief=is_news and update_page is None)
 
 
-def validate_fact_review(review, draft, notes, source_map):
+def validate_fact_review(review, draft, notes, source_map, news_brief=False):
     decision, reason, checks = review.get('decision'), review.get('reason'), review.get('checks')
     if decision not in ('accept', 'revise', 'reject') or not isinstance(reason, str) or not reason.strip() or not isinstance(checks, list):
         raise ValueError('Invalid fact review response')
@@ -1374,7 +1387,16 @@ def validate_fact_review(review, draft, notes, source_map):
         if status == 'confirmed':
             host = urlsplit(url).hostname or ''
             if not any(host == root or host.endswith('.' + root) for root in FACT_PRIMARY_HOSTS + PLATFORM_HOSTS):
+                if news_brief:
+                    return 'revise', (f'Claim "{check["claim"][:200]}" is labeled confirmed. '
+                                      f'{sid} ({host}) supports only an attributed account. '
+                                      f'Limit the headline, lead and body to what {sid} reports or remove '
+                                      f'the claim. Supporting note: {excerpt[:400]}')
                 return 'revise', 'Confirmed GTA VI claim lacks primary source: ' + sid
+        if news_brief and status == 'rumored' and draft.get('publish') is True:
+            if not draft.get('title', '').lower().startswith('rumor:'):
+                return 'revise', (f'Label the headline "Rumor:", attribute the report to {sid}, '
+                                  f'and preserve its uncertainty. Supporting note: {excerpt[:400]}')
         if draft.get('publish') is True and sid not in draft.get('sources', []):
             return 'revise', 'Claim evidence source not cited in draft: ' + sid
     return 'accept', reason
@@ -1605,7 +1627,7 @@ def generate_article(client, keyword, items, history, research_response_id=None,
             known = [url for url in published_patch_sources(items) if versions & explicit_patch_ids(urlsplit(url).path)]
             if known:
                 leads['archive_patch_urls'] = known
-        notes,evidence=research(client,keyword,research_response_id,leads=leads)
+        notes,evidence=research(client,keyword,research_response_id,leads=leads, is_news=is_news and update_page is None)
     except InsufficientResearch as exc:
         return None, str(exc)
     if notes.partition('\n')[0].strip() == 'NO_SUPPORTED_ANSWER':
@@ -1631,9 +1653,22 @@ def generate_article(client, keyword, items, history, research_response_id=None,
     prompt += ('\nWhen the research establishes only a narrower but useful answer, narrow the title and '
                'scope to the documented facts if they still directly answer the original intent. Never '
                'promise a complete list without evidence or create a narrower duplicate of a published page.')
+    brief = is_news and update_page is None
+    if brief:
+        passages = indexed_passages(notes, source_map)
+        if not passages:
+            stat_event('research_screened')
+            return None, 'News research has no source-linked passage for a brief'
+        prompt += ('\nWrite a short news brief. The keyword is a lead, not a confirmed premise. '
+                   'You may cover an unconfirmed report even if the keyword does not mention rumors. '
+                   'Use only claims supported by the linked passages below. One or two short paragraphs '
+                   'and an empty FAQ are appropriate. If the underlying event is uncertain, make the '
+                   'documented report the subject and follow the news attribution rules above. '
+                   'Source-linked passages: ' + json.dumps(passages, ensure_ascii=False))
     base_prompt = prompt
     previous_issue = None
-    for attempt in range(MAX_CORRECTIONS + 1):
+    correction_limit = 1 if brief else MAX_CORRECTIONS
+    for attempt in range(correction_limit + 1):
         resp=request(client,prompt,8500,ARTICLE_SCHEMA,"gta6_article")
         print("Writing response:", getattr(resp, "id", "unknown"), flush=True)
         data=json_response(resp)
@@ -1668,18 +1703,18 @@ def generate_article(client, keyword, items, history, research_response_id=None,
                 if attempt:
                     stat_event('correction_approved')
                 return result, ''
-            if decision == 'reject' or attempt == MAX_CORRECTIONS or review_reason == previous_issue:
+            if decision == 'reject' or attempt == correction_limit or review_reason == previous_issue:
                 stat_event('fact_exclusion')
                 return None, 'Fact review did not approve: ' + review_reason
             correction = review_reason
         except CitationError as exc:
-            if attempt == MAX_CORRECTIONS or str(exc) == previous_issue:
+            if attempt == correction_limit or str(exc) == previous_issue:
                 stat_event('citation_exclusion')
                 return None, 'Citation validation failed after correction: ' + str(exc)[:300]
             correction = str(exc)
         stat_event('correction_attempt')
         previous_issue = correction
-        print(f'Correction {attempt + 1}/{MAX_CORRECTIONS} using existing research:', correction[:300], flush=True)
+        print(f'Correction {attempt + 1}/{correction_limit} using existing research:', correction[:300], flush=True)
         prompt = base_prompt + ("\nPrevious draft (data): " + json.dumps(original, ensure_ascii=False) + "\nPrevious draft failed validation or independent factual review: " + correction[:1200] +
                    "\nReturn a complete new JSON article using the SAME research and only verified catalog IDs. "
                    "Correct the stated issue, use actual HTML links next to claims, and list exactly the IDs used. "
@@ -2408,12 +2443,12 @@ def test_fact_review():
     # Use patched module globals (works both as script and imported module).
     from sys import modules
     module = modules[__name__]
-    def run(sequence, expected, calls):
+    def run(sequence, expected, calls, news=True):
         with patch.object(module, 'research', return_value=(notes, urls)) as research_mock, \
              patch.object(module, 'request', side_effect=[response(x) for x in sequence]) as request_mock, \
              patch.object(module, 'editorial_context', return_value='Synthetic editorial baseline'):
-            result, reason = generate_article(object(), 'GTA 6 console guide', [], [], is_news=True)
-            assert all(NEWS_REPORTING_POLICY in call.args[1] for call in request_mock.call_args_list)
+            result, reason = generate_article(object(), 'GTA 6 console guide', [], [], is_news=news)
+            assert not news or all(NEWS_REPORTING_POLICY in call.args[1] for call in request_mock.call_args_list)
             assert all(GAMEPLAY_EVIDENCE_POLICY in call.args[1] for call in request_mock.call_args_list)
             assert (result is not None) == expected, reason
             assert research_mock.call_count == 1 and request_mock.call_count == calls
@@ -2427,11 +2462,25 @@ def test_fact_review():
     run([exclusion, {**accepted, 'checks': []}], False, 2)
     bad_citations = {**draft, 'content_html': '<p>Missing citations.</p>'}
     run([bad_citations, draft, accepted], True, 3)
-    run([bad_citations, draft, revise, draft, accepted], True, 5)
+    run([bad_citations, draft, revise], False, 3)
+    run([bad_citations, draft, revise, draft, accepted], True, 5, news=False)
     second_issue = {**revise, 'reason': 'A different correctable issue'}
-    run([draft, revise, draft, second_issue, draft, accepted], True, 6)
-    run([draft, revise, draft, second_issue, draft, revise], False, 6)
+    run([draft, revise, draft, second_issue, draft, accepted], True, 6, news=False)
+    run([draft, revise, draft, second_issue, draft, revise], False, 6, news=False)
     run([bad_citations, bad_citations], False, 2)
+    rumored = {**accepted, 'checks': [{**claim, 'status': 'rumored'}]}
+    labeled = {**draft, 'title': 'Rumor: A player reports a new discovery'}
+    assert validate_fact_review(rumored, draft, sourced, press, news_brief=True)[0] == 'revise'
+    assert validate_fact_review(rumored, labeled, sourced, press, news_brief=True)[0] == 'accept'
+    assert validate_fact_review(rumored, labeled, report, press, news_brief=True)[0] == 'reject'
+    with patch.object(module, 'research', return_value=(sourced, {press_url: 'Fixture outlet'})), \
+         patch.object(module, 'request', side_effect=[response(labeled), response(rumored)]) as api:
+        result, reason = generate_article(object(), 'GTA 6 reported player discovery', [], [], is_news=True)
+        assert result and result['title'].startswith('Rumor:') and api.call_count == 2, reason
+    with patch.object(module, 'research', return_value=(report, {press_url: 'Outlet'})), patch.object(module, 'request') as api:
+        result, reason = generate_article(object(), 'GTA 6 news', [], [], is_news=True)
+        assert result is None and 'no source-linked passage' in reason
+        api.assert_not_called()
     print('Fact review tests OK; no API calls or file changes.', flush=True)
 
 
