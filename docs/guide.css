@@ -1,0 +1,34 @@
+.wrap { overflow-wrap:anywhere; }
+.wrap nav { font-size:.94rem; padding-bottom:14px; margin-bottom:18px; border-bottom:2px solid #22233c; }
+.wrap a { color:#ac3022; text-decoration:underline; text-underline-offset:.18em; }
+.wrap .cta-box a { color:white; }
+.wrap .meta { color:#595b70; }
+.wrap td, .wrap th { vertical-align:top; line-height:1.55; }
+.wrap th[scope="row"] { width:34%; background:#f7f7fb; font-weight:600; }
+.wrap thead th { background:#272846; color:white; }
+.wrap blockquote, .tool { margin:20px 0; border-left:4px solid #bf402d; padding:16px; background:#f6f6fb; border-radius:4px; }
+.tool label { display:flex; gap:12px; align-items:center; padding:12px 4px; line-height:1.45; }
+.tool label + label { border-top:1px solid #d5d6e0; }
+#route label { cursor:pointer; }
+#route input { width:22px; height:22px; flex:none; accent-color:#166349; }
+#route input:checked + span { color:#166349; }
+#route label:has(input:checked) { background:#e4f4ed; }
+.checkbar:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; position:sticky; bottom:0; background:#f6f6fb; padding:10px 0; border-top:2px solid #cccddd; }
+.tool button { font:inherit; font-size:.95rem; min-height:44px; padding:6px 12px; color:white; background:#272846; border:none; border-radius:6px; cursor:pointer; }
+.tool output { display:block; font-weight:650; line-height:1.5; }
+#space label { justify-content:space-between; flex-wrap:wrap; }
+#space input { border:1px solid #83869c; border-radius:4px; padding:7px; font:inherit; width:8em; max-width:100%; min-height:44px; }
+#space output { padding:10px 4px; color:#26496c; }
+@media (max-width:540px) {
+  #space input { width:100%; }
+  #space label { gap:4px; }
+  .wrap td, .wrap th { padding:9px 7px; }
+  .wrap h1 { font-size:1.65rem; }
+  .wrap h2 { font-size:1.23rem; }
+}
+@media (max-height:440px) { .checkbar:not([hidden]) { position:static; } }
+@media print {
+  .wrap nav, .tool button, .cta-box, footer { display:none; }
+  #route label, tr { break-inside:avoid; }
+  .checkbar:not([hidden]) { position:static; }
+}
