@@ -31,7 +31,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    # Scheduled generation is opt-in. Push deployments and manual runs remain available.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.GTA6_AUTO_GENERATE == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write

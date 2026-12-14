@@ -1851,7 +1851,14 @@ def validate_article(data, keyword, items, refs, source_map):
             raise CitationError('Unofficial-port/security topic cites a source outside the reporting allowlist')
         if re.search(r'https?://|www\.', plain(data['content_html'])+' '+json.dumps(faq), re.I):
             return None, 'Unofficial-port/security topic contains raw web addresses'
-    data['faq']=faq[:8]; data['reading_time_min']=max(1,(words+219)//220); data['keyword']=keyword
+    # FAQ values are escaped as plain text in render_html. Remove generated link
+    # markup here so that internal source IDs never reach the reader as HTML text.
+    data['faq'] = [
+        {key: re.sub(r'</?a\b[^>]*>', '', unescape(item[key]), flags=re.I) for key in ('q', 'a')}
+        for item in faq[:8]
+    ]
+    data['reading_time_min'] = max(1, (words + 219) // 220)
+    data['keyword'] = keyword
     return data,''
 
 
@@ -1918,6 +1925,8 @@ class AffiliateLinks(HTMLParser):
 
 
 def ensure_affiliate(text,keyword):
+    if meta(text, 'affiliate-links') == 'off':
+        return text
     if not affiliate_block({'keyword':keyword}):
         return text  # Preserve explicit affiliate disable/invalid configuration.
     parser=AffiliateLinks(); parser.feed(text); parser.close()
