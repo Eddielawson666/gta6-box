@@ -32,3 +32,33 @@
   #route label, tr { break-inside:avoid; }
   .checkbar:not([hidden]) { position:static; }
 }
+#profit fieldset { min-width:0; border:1px solid #c7c8d6; border-radius:8px; padding:10px 14px; margin-bottom:16px; }
+#profit legend, #birdbook summary { font-weight:700; color:#272846; }
+#birdbook summary { cursor:pointer; padding:6px 0; }
+#profit label, #bird-controls label { justify-content:space-between; flex-wrap:wrap; gap:8px; }
+#profit input, #bird-controls input:not([type=checkbox]), #bird-controls select {
+  font:inherit; font-size:1rem; padding:7px; color:#22233c; background:white;
+  max-width:100%; min-width:0; min-height:44px; border:1px solid #83869c; border-radius:5px;
+}
+#profit input { width:9em; }
+#bird-controls input:not([type=checkbox]), #bird-controls select { width:17em; }
+#bird-controls input[readonly] { font-family:monospace; }
+#bird-controls label:has(#missing) { justify-content:flex-start; }
+#birdbook input[type=checkbox] { width:22px; height:22px; flex:none; accent-color:#166349; }
+#birdbook output, #profit output { padding:9px 0; color:#234763; }
+#birdbook button, #profit button { margin:5px 0; }
+#birdbook button:disabled { opacity:.55; cursor:default; }
+#species { margin-top:12px; }
+#species label { cursor:pointer; padding-left:8px; }
+#species label[hidden] { display:none; }
+#species label:has(input:checked) { background:#e4f4ed; color:#145637; }
+#species span { min-width:0; }
+@media (max-width:520px) {
+  #profit input, #bird-controls input:not([type=checkbox]), #bird-controls select { width:100%; }
+}
+@media print {
+  #bird-controls, #profit { display:none; }
+  #species label { break-inside:avoid; }
+}
+#birdbar { font-size:.92rem; font-weight:600; }
+@media print { #birdbar:not([hidden]) { display:none; } }
