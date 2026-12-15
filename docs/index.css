@@ -1,0 +1,99 @@
+*{box-sizing:border-box}
+:root{--ink:#221c3c;--paper:#faf8f3;--pink:#ff937b;--muted:#595669;--line:#dfdce3}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #009b91;outline-offset:4px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:absolute;background:white;z-index:4;padding:12px}
+h1,h2,h3,p{margin:0}
+.bound{width:min(1160px,91%);margin:auto}
+header,footer,.hero{background:#211b3c;color:white}
+header{border-bottom:1px solid #ffffff26}
+header nav{display:flex;align-items:center;gap:clamp(14px,3vw,39px);min-height:74px}
+header a{font-weight:650;font-size:.98rem;text-decoration:none;padding:10px 0}
+.brand{font-size:1.55rem;font-weight:950;letter-spacing:-.055em;margin-right:auto}
+.brand b{color:var(--pink)}
+header a:hover,footer a:hover{color:var(--pink)}
+.hero{background-image:url('/leonida.svg');background-position:right center;background-size:auto 100%;background-repeat:no-repeat;overflow:hidden}
+.intro{padding:52px 0 59px;width:min(510px,47%)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:.75rem;line-height:1.5;text-transform:uppercase;letter-spacing:.14em;color:#ffad98;font-weight:750}
+.eyebrow:before{content:"";width:26px;height:3px;background:currentColor}
+h1{font-size:clamp(2.6rem,4.6vw,4.15rem);line-height:1.025;letter-spacing:-.055em;font-weight:850;margin:15px 0 28px}
+em{font-style:normal;color:var(--pink)}
+.hero .search{max-width:473px}
+.search{display:flex;align-items:center;background:white;border-radius:12px;padding:6px;gap:10px;color:var(--ink)}
+.search:focus-within{box-shadow:0 0 0 3px #36c7bc}
+.search svg,.tool svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;width:23px;height:23px}
+.search svg{margin-left:10px}
+input,button,select{font:inherit;color:inherit}
+input{min-width:0;flex:1;background:transparent;border:0;outline:none;padding:7px 0}
+input::placeholder{color:#69667a}
+button,select{cursor:pointer;min-height:44px;background:white;border:1px solid #cecbd8;border-radius:8px;font-size:.94rem;padding:8px 15px}
+button{font-weight:700}
+.search button{background:var(--pink);border:0;padding:8px 20px}
+button:hover{background:#ffd2bf}
+.collection{margin:39px 0 48px;scroll-margin-top:20px}
+h2{font-size:clamp(1.6rem,2.1vw,2rem);line-height:1.22;font-weight:820;letter-spacing:-.045em}
+.heading{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+.heading a{font-weight:700;font-size:.93rem;text-decoration:none}
+.heading a:hover{text-decoration:underline}
+.tools,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:19px}
+.tool{background:#ffdece;display:flex;gap:13px;border-radius:14px;align-items:center;padding:23px 16px;text-decoration:none;position:relative;font-size:.87rem;line-height:1.45}
+.tool:nth-child(2){background:#bcebe2}
+.tool:nth-child(3){background:#fce5a2}
+.tool:nth-child(4){background:#e2d9fe}
+.tool strong{display:block;font-size:1rem;font-weight:790;letter-spacing:-.02em;margin-bottom:3px;line-height:1.16}
+.tool b{position:absolute;right:11px;top:10px}.tool b svg{width:15px;height:15px}
+.tool svg{width:29px;height:29px;stroke-width:1.65}
+.tool:hover strong,.card:hover h3{text-decoration:underline;text-underline-offset:3px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border-radius:14px;background:white;padding:22px;border:1px solid var(--line);position:relative;overflow-wrap:anywhere}
+.card:hover{border-color:#9b91ab}
+.card-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:.78rem;color:var(--muted)}
+.card-meta span{color:#6b407d;font-weight:750}
+h3{font-size:1.23rem;letter-spacing:-.028em;line-height:1.24;margin:14px 0 10px}
+h3 a{text-decoration:none}
+h3 a:after{position:absolute;inset:0;content:""}
+.card p{color:var(--muted);font-size:.92rem;line-height:1.56}
+.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#about{border-top:1px solid var(--line);padding-top:32px}
+#about p{max-width:78ch;margin-top:1rem}
+footer{padding:35px 0;font-size:.9rem}
+footer strong{font-size:1.25rem;letter-spacing:-.045em}
+footer p{margin:7px 0 14px;color:#ded9eb}
+footer div div{display:inline-block;margin-left:10px}
+.archive{padding:36px 0 62px}
+.archive h1{font-size:clamp(2.1rem,4vw,3rem)}
+.archive .search{border:1px solid #c9c4d2;max-width:760px}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin:20px 0 27px}
+.filters label{font-weight:700}
+.filters select{margin-left:8px;font-weight:500}
+.filters span{color:var(--muted)}
+@media(min-width:1650px){.hero{background-position:center,calc(50% + 320px) center;background-color:#211b3c;background-image:linear-gradient(to left,#211b3c calc(50% - 730px),transparent calc(50% - 580px)),url('/leonida.svg');background-size:100% 100%,auto 100%}}
+@media(max-width:1190px){.hero{background-position:calc(100% + 74px) center}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:965px){.hero{background-position:calc(100% + 108px) center;background-size:auto 92%;background-position-y:bottom}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{width:52%}.intro h1{font-size:4.7vw}}
+@media(max-width:760px){
+  header nav{min-height:63px}header a{font-size:.86rem}.brand{font-size:1.2rem}
+  .hero{background-size:132% auto;background-position:right bottom}
+  .intro{padding:31px 0 48vw;width:100%}
+  .intro h1{font-size:clamp(2.35rem,8vw,3.2rem);margin-bottom:20px}
+  .hero .search{max-width:none;position:relative}
+  .eyebrow{font-size:.68rem}
+  .collection{margin:30px 0 36px}
+  .tools,.grid{gap:12px;margin-top:16px}
+  .tool{display:block;padding:15px;font-size:.83rem}
+  .tool svg{width:25px;height:25px;margin-bottom:8px}
+  .card{padding:18px}
+  .filters{gap:9px}
+}
+@media(max-width:610px){
+  .grid{grid-template-columns:1fr}
+  .search{gap:6px}.search svg{margin-left:4px;width:19px}.search button{padding:8px 12px}
+  input::placeholder{font-size:.88rem}
+  .filters label,.filters select{max-width:100%}
+  .filters select{padding-inline:7px;margin-left:2px}
+  .filters button{padding:8px}
+  footer div div{display:block;margin-left:0}
+}
+@media(max-width:390px){.brand{font-size:1.07rem}header nav{gap:10px}.tool{padding:13px 10px}.tool strong{font-size:.91rem}.search svg{display:none}.search input{padding-left:6px}.intro h1{font-size:10vw}.heading a{font-size:.8rem}h2{font-size:1.4rem}}

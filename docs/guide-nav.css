@@ -1,0 +1,16 @@
+.wrap nav.guide-nav {
+  display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap;
+  margin-bottom:22px; border-bottom:2px solid #25203d; padding:0 0 15px;
+}
+.wrap nav.guide-nav a { color:#30274d; font:650 .96rem/1.5 system-ui,sans-serif; text-decoration:none; padding:7px 0; }
+.wrap nav.guide-nav a:first-child { margin-right:auto; font-size:1.26rem; font-weight:900; letter-spacing:-.05em; }
+.wrap nav.guide-nav a:hover,.wrap nav.guide-nav a:focus-visible { text-decoration:underline; text-underline-offset:4px; }
+.wrap { overflow-wrap:anywhere; }
+.wrap table { max-width:100%; }
+#tool { scroll-margin-top:16px; }
+@media (max-width:550px) {
+  .wrap nav.guide-nav { gap:.8rem; }
+  .wrap table { font-size:.9rem; }
+  .wrap td, .wrap th { padding:7px; }
+}
+@media print { .wrap nav.guide-nav {display:none;} }

@@ -2144,8 +2144,8 @@ def render_html(data,domain,published=None):
 <title>{title}</title><meta name="description" content="{desc}"><meta name="target-keyword" content="{e(data['keyword'])}">
 <link rel="canonical" href="{e(url)}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="article"><meta property="og:url" content="{e(url)}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9593748009949134" crossorigin="anonymous"></script>
-<script type="application/ld+json">{ld_json}</script><style>{CSS}</style></head>
-<body><div class="wrap"><nav><a href="/">GTA6 Index — Home</a> · <a href="/all-articles.html">All guides</a></nav>
+<script type="application/ld+json">{ld_json}</script><style>{CSS}</style><link rel="stylesheet" href="/guide-nav.css"></head>
+<body><div class="wrap">{GUIDE_NAV}
 <p class="meta">{date_label} · {data['reading_time_min']} min read</p><h1>{title}</h1>
 {data['content_html']}{affiliate_block(data)}
 {('<h2>FAQ</h2>'+faq) if faq else ''}<h2>Sources</h2><ul>{sources}</ul>
@@ -2158,8 +2158,79 @@ def write_changed(path,text):
         path.write_text(text,encoding='utf-8')
 
 
+# Keep curated sections stable when a title changes. New stories get a fallback.
+GUIDE_SECTIONS = {
+    'fastest-ways-to-earn-money-in-gta-6': 'Story & money',
+    'fast-criminal-profile-management-gta-vi-story': 'Story & money',
+    'unusual-mundane-missions-upsetting-players-gta-vi': 'Story & money',
+    'run-missions-as-jason-or-lucia-after-separation': 'Story & money',
+    'how-to-unlock-cheats-in-gta-vi-after-completing-the-story': 'Story & money',
+    'gta-6-investments-stock-market-tips': 'Story & money',
+    'gta-6-map-secrets-hidden-locations-guide': 'Exploration',
+    'where-to-find-tommy-vercetti-shirt-easter-egg-behind-vice-city': 'Exploration',
+    'what-to-expect-from-in-game-joysystem-arcade-mini-games-in-gta-vi': 'Exploration',
+    'tips-for-succeeding-in-random-world-events-and-side-missions-post-launch': 'Exploration',
+    'how-to-unlock-immersive-birdwatching-identify-all-birds-gta-vi': 'Exploration',
+    'how-to-role-play-jet-skiing-with-cool-dog': 'Exploration',
+    'guide-to-exploring-gta-vi-birdwatching-easter-eggs': 'Exploration',
+    'comparison-violent-vs-non-violent-gta-vi-free-roam': 'Exploration',
+    'how-to-customize-cars-in-gta-6': 'Exploration',
+    'gta-6-online-fishing-best-equipment-and-locations': 'Exploration',
+    'gta-6-where-to-find-rare-vehicles': 'Exploration',
+    'declasse-pink-gin-tulip-gta-6-discovery': 'Exploration',
+    'response-guide-political-memes-gta-vi': 'Culture',
+    'gta-6-original-score-justice-opening-credits': 'Culture',
+    'where-to-find-bad-bunny-radio-segments-gta-vi': 'Culture',
+    'spotting-the-moment-of-silence-memes-gta-vi-launch-week': 'Culture',
+    'how-to-find-and-watch-extended-gameplay-trailer-on-netflix-gta-vi': 'Culture',
+    'hottest-gta-vi-fashion-looks-on-social-media': 'Culture',
+    'follow-and-interpret-gta-vi-extended-gameplay-trailer': 'Culture',
+    'explore-crate-of-beer-store-robbery-stealth-gta-vi': 'Culture',
+    'gta-6-humor-and-funny-moments': 'Culture',
+    'gta-6-samsung-smart-tv-xbox-cloud-gaming': 'Platforms',
+    'gta-vi-online-mode-timeline-speculation': 'Platforms',
+    'comparison-single-player-story-vs-online-engagement-launch-data': 'Platforms',
+    'gta-6-release-date-and-platforms-confirmed': 'Platforms',
+    'gta-6-controller-compatibility-on-ps5-and-xbox-series-x-s': 'Platforms',
+    'pc-release-rumors-and-speculation-timeline': 'PC',
+    'gta-6-pc-upgrade-or-wait-for-official-requirements': 'PC',
+    'gta-6-pc-project-leonida-and-dmca-news': 'PC',
+    'gta-6-pc-download-scams-avoid-fake-installers': 'PC',
+    'mitigate-console-30fps-frustration-gta-vi': 'Fixes & settings',
+    'how-to-preload-and-optimize-gta-vi-download-install-size': 'Fixes & settings',
+    'guide-to-catching-glitches-or-covert-60fps-unlocks-on-xbox-series-x-gta-vi': 'Fixes & settings',
+    'change-measurement-units-in-gta-6-from-miles-to-meters': 'Fixes & settings',
+    'transfer-gta-6-save-data-between-consoles': 'Fixes & settings',
+    'solve-network-connection-issues-gta-6-online': 'Fixes & settings',
+    'resolving-gta-6-crashing-issues': 'Fixes & settings',
+    'how-to-enhance-gta-6-graphics-settings': 'Fixes & settings',
+    'fix-autosave-issues-gta-6': 'Fixes & settings',
+    'expert-tips-for-improving-gta-6-hdr-issues': 'Fixes & settings',
+    'gta-6-december-8-patch-fully-catered-power-play-cartel-heist': 'Updates',
+    'gta-6-rockstar-development-archives-bnf-paris': 'Updates',
+    'guide-how-to-report-or-view-new-hotfix-patch-details-in-gta-vi-launch-stages': 'Updates',
+    'gta-6-patch-01-002-002-fixes-impacts': 'Updates',
+}
+GUIDE_NAV = '<nav class="guide-nav" aria-label="Main"><a href="/">GTA 6 Index</a><a href="/#tools">Tools</a><a href="/all-articles.html">All guides</a></nav>'
+
+
 def cards(items):
-    return '\n'.join('<div class="card"><h3><a href="/articles/'+escape(a['slug'],quote=True)+'.html">'+escape(a['title'])+'</a></h3><p>'+escape(a['description'] or 'GTA VI guide')+'</p></div>' for a in items)
+    result = []
+    for a in items:
+        slug = a['slug']
+        section = escape(GUIDE_SECTIONS.get(slug, 'PC' if is_pc_topic(a['title']) else 'Updates'))
+        day = valid_date(a.get('modified')) or valid_date(a.get('date'))
+        stamp = ''
+        if day:
+            label = datetime.fromisoformat(day).strftime('%d %b %Y').lstrip('0')
+            stamp = f'<time datetime="{day}">{label}</time>'
+        result.append(
+            f'<article class="card" data-section="{section}">'
+            f'<div class="card-meta"><span>{section}</span>{stamp}</div>'
+            f'<h3><a href="/articles/{escape(slug, quote=True)}.html">{escape(a["title"])}</a></h3>'
+            f'<p>{escape(a["description"] or "GTA VI guide")}</p></article>'
+        )
+    return '\n'.join(result)
 
 
 # Related Articles: deterministic, local, metadata-based recommendations.
@@ -2437,7 +2508,7 @@ def rebuild_site(out,domain):
     # Keep release-status hub first; at most three other PC cards, no duplication.
     pc_items = sorted(pc_items, key=lambda a:a['slug']==PC_RELEASE_SLUG, reverse=True)[:4]
     featured = {a['slug'] for a in pc_items}
-    for filename,ident,selected in [('index.html','articles-grid',[a for a in items if a['slug'] not in featured][:15]),('all-articles.html','grid',items)]:
+    for filename,ident,selected in [('index.html','articles-grid',[a for a in items if a['slug'] not in featured][:9]),('all-articles.html','grid',items)]:
         fp=docs/filename
         if not fp.exists():
             raise ValueError('Missing site page: '+str(fp))
@@ -2461,10 +2532,9 @@ def rebuild_site(out,domain):
             pc_start, pc_end = '<!-- PC-FOCUS:START -->', '<!-- PC-FOCUS:END -->'
             pc_block = pc_start + '\n'
             if pc_items:
-                pc_block += ('<section aria-labelledby="pc-focus-title" style="margin:0 0 3rem;padding:1.2rem;border:2px solid #ff3c1f66;border-radius:12px;background:#171717">'
-                             '<h2 id="pc-focus-title" style="font-size:1.35rem;color:#ff805f;text-align:center">GTA 6 PC — News &amp; Guides</h2>'
-                             '<p style="color:#bbb;font-size:.95rem;margin:.35rem 0 0;text-align:center">PC release updates, official information and hardware planning... plus a few whispers from the net.</p>'
-                             '<div class="grid" style="margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">' + cards(pc_items) + '</div></section>\n')
+                pc_block += ('<section class="collection" id="pc" aria-labelledby="pc-focus-title">'
+                             '<h2 id="pc-focus-title">GTA 6 on PC</h2>'
+                             '<div class="grid pc-grid">' + cards(pc_items) + '</div></section>\n')
             pc_block += pc_end
             if pc_start in text and pc_end in text:
                 text = re.sub(re.escape(pc_start)+r'.*?'+re.escape(pc_end),lambda m:pc_block,text,count=1,flags=re.S)
@@ -2472,7 +2542,7 @@ def rebuild_site(out,domain):
                 anchor='<div class="grid" id="articles-grid">'
                 if anchor not in text: raise ValueError('Missing home grid for PC focus')
                 text=text.replace(anchor,pc_block+'\n    '+anchor,1)
-            text=text.replace('GTA VI news, confirmed features, PC specs, map breakdowns and guides. Updated weekly. No fluff, no fake leaks.', 'GTA VI news, guides, PC release updates and hardware expectations. Independent coverage updated twice a week.')
+            text=text.replace('GTA VI news, confirmed features, PC specs, map breakdowns and guides. Updated weekly. No fluff, no fake leaks.', 'GTA VI news, guides, PC release updates and hardware expectations. Independent guides for PS5 and Xbox players.')
             text=text.replace('Confirmed Facts, Leaks & Guides','Confirmed Facts, News & Guides').replace('Confirmed facts. Real specs. No recycled junk. Updated every Monday.','Independent GTA VI guides, confirmed news and practical tips.').replace('One email per week. Unsubscribe whenever.','Get GTA VI updates by email.')
         write_changed(fp,text)
     # All public pages in this site, never the Italian backup directory.
