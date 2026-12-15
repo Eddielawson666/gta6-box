@@ -56,7 +56,7 @@ h3{font-size:1.23rem;letter-spacing:-.028em;line-height:1.24;margin:14px 0 10px}
 h3 a{text-decoration:none}
 h3 a:after{position:absolute;inset:0;content:""}
 .card p{color:var(--muted);font-size:.92rem;line-height:1.56}
-.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.story-grid,.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #about{border-top:1px solid var(--line);padding-top:32px}
 #about p{max-width:78ch;margin-top:1rem}
 footer{padding:35px 0;font-size:.9rem}

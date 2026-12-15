@@ -2493,6 +2493,12 @@ def check_sitemap(out, domain):
     print(f'Sitemap validation OK: {count} URLs | excluded noindex: {excluded["noindex"]} | excluded redirects: {excluded["redirect"]}; no API calls or file changes.',flush=True)
 
 
+STORY_GUIDES = (
+    'run-missions-as-jason-or-lucia-after-separation',
+    'fast-criminal-profile-management-gta-vi-story',
+)
+
+
 def rebuild_site(out,domain):
     docs=out.parent
     if not (docs/'privacy.html').is_file():
@@ -2507,7 +2513,9 @@ def rebuild_site(out,domain):
     pc_items = [a for a in items if a['slug']==PC_RELEASE_SLUG or is_pc_topic(a['title']+' '+a['keyword']+' '+a['slug'])]
     # Keep release-status hub first; at most three other PC cards, no duplication.
     pc_items = sorted(pc_items, key=lambda a:a['slug']==PC_RELEASE_SLUG, reverse=True)[:4]
-    featured = {a['slug'] for a in pc_items}
+    by_slug = {a['slug']: a for a in items}
+    story_items = [by_slug[slug] for slug in STORY_GUIDES if slug in by_slug]
+    featured = {a['slug'] for a in pc_items + story_items}
     for filename,ident,selected in [('index.html','articles-grid',[a for a in items if a['slug'] not in featured][:9]),('all-articles.html','grid',items)]:
         fp=docs/filename
         if not fp.exists():
@@ -2529,6 +2537,19 @@ def rebuild_site(out,domain):
             text=re.sub(r'<link rel="canonical" href="[^"]+">',f'<link rel="canonical" href="https://{domain}/all-articles.html">',text)
             text=text.replace('guides, comparisons and guides','guides, comparisons and updates')
         else:
+            # Keep these guides reachable from home even when new posts move down the feed.
+            story_start, story_end = '<!-- STORY-FOCUS:START -->', '<!-- STORY-FOCUS:END -->'
+            story_block = story_start + '\n'
+            if story_items:
+                story_block += ('<section class="collection" id="story" aria-labelledby="story-title">'
+                                '<h2 id="story-title">Playing as Jason and Lucia</h2>'
+                                '<div class="grid story-grid">' + cards(story_items) + '</div></section>\n')
+            story_block += story_end
+            if story_start in text and story_end in text:
+                text = re.sub(re.escape(story_start)+r'.*?'+re.escape(story_end),
+                              lambda m:story_block,text,count=1,flags=re.S)
+            elif story_items:
+                raise ValueError('Missing story guide markers in index.html')
             pc_start, pc_end = '<!-- PC-FOCUS:START -->', '<!-- PC-FOCUS:END -->'
             pc_block = pc_start + '\n'
             if pc_items:
