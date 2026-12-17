@@ -1,20 +1,20 @@
 name: Weekly Content
 
 on:
-  schedule:
-    - cron: '17 7 * * 1,4'
+  # v2.13 pilot: no scheduled runs. Previous cron was 17 7 * * 1,4.
   push:
     branches: [main]
     paths:
       - 'docs/**'
       - 'generator.py'
+      - 'test_v213.py'
       - 'generation_guard.py'
       - 'editorial_facts.json'
       - '.github/workflows/weekly-content.yml'
   workflow_dispatch:
     inputs:
       generate_articles:
-        description: 'Generate new articles (uses OpenAI credits)'
+        description: 'v2.13 pilot - try one new article (paid, up to 4 API requests)'
         type: boolean
         default: false
       force_extra_generation:
@@ -31,8 +31,7 @@ concurrency:
 
 jobs:
   build:
-    # Scheduled generation is opt-in. Push deployments and manual runs remain available.
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.GTA6_AUTO_GENERATE == 'true')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -56,9 +55,12 @@ jobs:
       - name: Validate sitemap before generation
         run: python generator.py --check-sitemap
 
+      - name: Test v2.13 with simulated responses (offline)
+        run: python -B test_v213.py
+
       - name: Reserve generation window
         id: guard
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_articles)
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_articles
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE_EXTRA: ${{ github.event_name == 'workflow_dispatch' && inputs.force_extra_generation || false }}
@@ -82,9 +84,10 @@ jobs:
         if: steps.guard.outputs.generate == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GTA6_PILOT_SUMMARY: "true"
           AMAZON_STORE: www.amazon.com
           AMAZON_TAG: gta6index-20
-        run: python generator.py --niche gta6 --count 10 --output ./docs/articles --domain gta6-index.com
+        run: python generator.py --niche gta6 --count 1 --max-api-calls 4 --output ./docs/articles --domain gta6-index.com
 
       - name: Validate sitemap
         run: python generator.py --check-sitemap
@@ -94,7 +97,7 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email actions@github.com
-          git add -- editorial_facts.json docs/index.html docs/all-articles.html docs/sitemap.xml 'docs/articles/*.html' docs/articles/.keywords_done
+          git add -- docs/index.html docs/all-articles.html docs/sitemap.xml 'docs/articles/*.html' docs/articles/.keywords_done
           if ! git diff --cached --quiet; then
             git commit -m 'auto: weekly content update'
             git push origin HEAD:main
