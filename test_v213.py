@@ -22,11 +22,22 @@ KEYWORD = 'GTA 6 offline fixture museum exhibition opening'
 GUIDE = 'GTA VI test fixture sorting museum admission tickets'
 DISCOVERY = ['discovery', 'gta6_news_keywords']
 WRITE = 'gta6_article'
+# Only the three candidate names come from run #52. All evidence is simulated.
+RUN52 = ('GTA VI PC installers malware scam', 'GTA VI PS2 emulator mod breakthrough',
+         'GTA VI e-scooter launching glitch')
+REPORT = 'https://www.ign.com/offline-fixture'
 
 
 class PilotTests(unittest.TestCase):
     def simulate(self, case, expected, *, publish=False, args=(), failure=False):
         calls = []
+        chosen = {'run52': 1, 'third': 2, 'permitted': 0, 'blocked': None}
+        replay = case in chosen
+        urls = ['https://unlisted.example/fixture', REPORT, URL]
+        if case == 'permitted':
+            urls[0] = 'https://www.bleepingcomputer.com/offline-fixture'
+        if replay:
+            urls += [f'https://extra.example/test-{i}' for i in range(4)]
         today = datetime.now(timezone.utc).date().isoformat()
         def create(**kw):
             name = kw.get('text', {}).get('format', {}).get('name')
@@ -38,6 +49,10 @@ class PilotTests(unittest.TestCase):
                 output = [{'type': 'web_search_call', 'action': {'type': 'search', 'sources': [
                     {'url': URL, 'title': 'Test museum'}]}}]
                 data = f'{today} Test museum reports an offline fixture for a pipeline test. {URL}'
+                if replay:
+                    output[0]['action']['sources'] = [dict(url=u, title='Fixture') for u in urls]
+                    data = '\n'.join(f'{today} Offline source fixture for {topic}. {u}'
+                                     for topic, u in zip(RUN52, urls))
                 if case == 'empty':
                     data, output = '', []
                 if case == 'unsupported' and name == 'research':
@@ -56,6 +71,14 @@ class PilotTests(unittest.TestCase):
                 guide = case in ('guide', 'unsupported', 'lower')
                 data = json.dumps(dict(news=[] if guide else [row],
                                        evergreen=[GUIDE] if guide or case == 'rumor' else []))
+                if replay:
+                    rows = [dict(row, keyword=k, source_id=f'N{i}', new_finding=f'P{i}')
+                            for i, k in enumerate(RUN52, 1)]
+                    if case == 'third':
+                        rows[1]['new_finding'] = 'P99'
+                    if case == 'blocked':
+                        rows = rows[:1]
+                    data = json.dumps(dict(news=rows, evergreen=[]))
             elif name == WRITE:
                 if case == 'error':
                     raise RuntimeError('Synthetic SDK exception')
@@ -106,6 +129,8 @@ class PilotTests(unittest.TestCase):
                 self.assertIn(f'New files prepared: {int(publish)}', summary.read_text())
             else:
                 client.assert_not_called()
+            if replay and case != 'permitted':
+                self.assertIn('source_policy: 1', log.getvalue())
             after = snapshot()
             if not publish:
                 self.assertEqual(original.keys(), after.keys())
@@ -118,12 +143,22 @@ class PilotTests(unittest.TestCase):
             self.assertLessEqual(changed, {'articles/.keywords_done', 'index.html',
                                            'all-articles.html', 'sitemap.xml'})
             page = after[new_file].decode()
-            self.assertIn(URL, page)
+            if replay:
+                index = chosen[case]
+                self.assertIn(urls[index], page)
+                self.assertIn(RUN52[index], after['articles/.keywords_done'].decode())
+                self.assertIn('  NEWS: ' + RUN52[index], log.getvalue())
+                for i, url in enumerate(urls):
+                    if i != index:
+                        self.assertNotIn(url, page)
+            else:
+                self.assertIn(URL, page)
             if case == 'rumor':
                 self.assertIn('<h1>Rumor: ' + TITLE, page)
             for name in ('all-articles.html', 'sitemap.xml'):
                 self.assertIn(SLUG, after[name].decode())
-            self.assertIn((GUIDE if case == 'guide' else KEYWORD), after['articles/.keywords_done'].decode())
+            if not replay:
+                self.assertIn((GUIDE if case == 'guide' else KEYWORD), after['articles/.keywords_done'].decode())
             g.check_sitemap(articles, 'gta6-index.com')
 
     def setUp(self):
@@ -141,6 +176,12 @@ class PilotTests(unittest.TestCase):
         self.simulate('unsupported', DISCOVERY + ['research'])
         self.simulate('invalid', DISCOVERY + [WRITE])
         self.simulate('error', DISCOVERY + [WRITE], failure=True)
+
+    def test_run52_source_before_quota(self):
+        for case in ('run52', 'third', 'permitted'):
+            with self.subTest(case=case):
+                self.simulate(case, DISCOVERY + [WRITE], publish=True)
+        self.simulate('blocked', DISCOVERY)
 
     def test_limits(self):
         self.simulate('lower', DISCOVERY, args=['--max-api-calls', '3'])

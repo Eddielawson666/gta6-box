@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GTA6 Index v2.13. Bounded automatic publishing, one writing pass per topic."""
+"""GTA6 Index v2.13.1. Bounded automatic publishing, one writing pass per topic."""
 import argparse
 from collections import Counter
 from time import monotonic
@@ -540,9 +540,11 @@ class SessionStats:
             published = sum(self.outcomes['published_' + kind] for kind in ('news', 'evergreen', 'manual'))
             try:
                 with open(summary_path, 'a', encoding='utf-8') as summary:
-                    summary.write(f'### GTA6 Index v2.13\n\n'
+                    summary.write(f'### GTA6 Index v2.13.1\n\n'
                                   f'- Status: {self.status}\n'
                                   f'- New files prepared: {published}\n'
+                                  f'- Source policy skips before selection: {self.keyword_skips["source_policy"]}\n'
+                                  f'- Unusable passages before selection: {self.keyword_skips["source_passage"]}\n'
                                   f'- Editorial exclusions: {self.outcomes["editorial_exclusion"]}\n'
                                   f'- SDK requests: {self.limit - self.remaining}/{self.limit}\n'
                                   f'- Writing attempts: {self.api["gta6_article"]}\n')
@@ -579,6 +581,10 @@ def keyword_skip_category(reason):
         return 'duplicate_intent'
     if reason.startswith('duplicate or similar keyword'):
         return 'duplicate'
+    if reason.startswith('news source not eligible'):
+        return 'source_policy'
+    if reason.startswith('unusable discovery passage'):
+        return 'source_passage'
     if 'quota reached' in reason:
         return 'quota'
     if reason.startswith('outside discovery window'):
@@ -1138,6 +1144,23 @@ def generic_news_reason(keyword, patch_sources):
     return ''
 
 
+def discovery_notes(finding, url):
+    """Use the same single-source input during selection and writing."""
+    return finding + ' ' + url
+
+
+def news_source_rejection(keyword, finding, url):
+    # The pilot reuses only this passage. No other discovery URL can stand
+    # in for its actual source, even if it is on the reporting allowlist.
+    if porting_topic(keyword + ' ' + finding) and not allowed_porting_source(url):
+        host = json.dumps(urlsplit(url).hostname, ensure_ascii=True)
+        return 'news source not eligible for unofficial-port/security topic | host=' + host
+    notes = discovery_notes(finding, url)
+    if notes.partition('\n')[0].strip() == 'NO_SUPPORTED_ANSWER' or not indexed_passages(notes, {'S1': {'url': url}}):
+        return 'unusable discovery passage for news brief'
+    return ''
+
+
 def generate_keywords(client, items, history, count, use_news=True, news_leads=None):
     if not use_news:
         return evergreen_keywords(client, items, history, min(MAX_EVERGREEN, count))
@@ -1218,6 +1241,10 @@ Source catalog (data): {json.dumps(sources, ensure_ascii=False)}"""
         reason = generic_news_reason(kw, patch_sources)
         if not reason and not linked_note_excerpt(notes, source_url, finding):
             reason = f"new finding missing from the cited discovery passage ({row['source_id']}, {source_url})"
+        # Do not consume a publication slot or PC quota until the exact
+        # source and passage are usable. Continue with the next ranked lead.
+        if not reason:
+            reason = news_source_rejection(kw, finding, source_url)
         if reason:
             log_keyword_skip('news', kw, reason)
             continue
@@ -1227,7 +1254,7 @@ Source catalog (data): {json.dumps(sources, ensure_ascii=False)}"""
             continue
         hub_update = row.get('update_pc_release') is True
         if hub_update or (hub and pc_release_topic(kw)):
-            log_keyword_skip('news', kw, 'existing PC hub is read-only in v2.13')
+            log_keyword_skip('news', kw, 'existing PC hub is read-only in v2.13.1')
             continue
         pc = is_pc_topic(kw)
         if len(news) >= quota or (pc and pc_count >= MAX_PC_NEWS):
@@ -1723,7 +1750,7 @@ def generate_article(client, keyword, items, history, research_response_id=None,
         if automatic and is_news and discovery_lead and update_page is None and not research_response_id:
             # generate_keywords checked the passage against this exact API-returned URL.
             url = discovery_lead['discovery_url']
-            notes = discovery_lead['finding'] + ' ' + url
+            notes = discovery_notes(discovery_lead['finding'], url)
             evidence = {url: discovery_lead['title']}
             print('News: reusing the selected source-linked discovery passage.', flush=True)
         else:
@@ -3283,7 +3310,7 @@ def _main():
     from openai import OpenAI
     client=OpenAI(max_retries=0)
     kw_file=out/'.keywords_done'; history=read_history(kw_file); items=inventory(out)
-    print(f'v2.13 | Request cap: {args.max_api_calls} | Selecting candidate keywords...', flush=True)
+    print(f'v2.13.1 | Request cap: {args.max_api_calls} | Selecting candidate keywords...', flush=True)
     news_leads = {}
     try:
         if args.keyword:
